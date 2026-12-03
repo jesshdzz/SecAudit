@@ -6,7 +6,8 @@ AUDITOR_VERSION=0.1.0
 
 AUDITOR_ROOT=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd -P) || exit 1
 PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
-export PATH
+LC_ALL=C
+export PATH LC_ALL
 
 # shellcheck source=lib/common.sh
 . "$AUDITOR_ROOT/lib/common.sh"
