@@ -163,6 +163,14 @@ main() {
   if [ -s "$_stats" ]; then
     if awk -F '\t' -f "$_stats" "$RESULTS_FILE" >"$OUT_DIR/summary.txt"; then
       cat "$OUT_DIR/summary.txt"
+      _report=$AUDITOR_ROOT/awk/report_html.awk
+      if [ -s "$_report" ]; then
+        awk -v host="$(uname -n)" -v fecha="$(date '+%Y-%m-%d %H:%M')" -v distro="${DISTRO_NAME:-}" \
+          -f "$_report" "$OUT_DIR/summary.txt" "$RESULTS_FILE" >"$OUT_DIR/report.html" ||
+          log ERROR "report_html.awk falló; revisa $AUDITOR_LOG"
+      else
+        log WARN "awk/report_html.awk vacío o ausente: no se genera el reporte HTML"
+      fi
     else
       log ERROR "stats.awk falló; revisa $AUDITOR_LOG"
     fi
