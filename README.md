@@ -28,6 +28,7 @@ Cada ejecución crea `reports/AAAAMMDD-HHMMSS/` con:
 | ------------- | -------------------------------------------------- |
 | `results.tsv` | Un registro por check (ver contrato abajo)         |
 | `summary.txt` | Resumen `clave=valor` generado por `awk/stats.awk` |
+| `report.html` | Reporte HTML autocontenido generado por `awk/report_html.awk` |
 | `auditor.log` | Log de la ejecución                                |
 
 La última línea de stdout es `RESULTS=<ruta>/results.tsv`, para que la GUI sepa qué cargar. Los archivos se crean con permisos `600` y se entregan al usuario que invocó `sudo`/`pkexec`.
@@ -52,7 +53,7 @@ lib/common.sh     emit(), log(), die(), require_root(), has_cmd()
 lib/distro.sh     detect_distro(): DISTRO_*, PKG_MGR, FIREWALL, AUTH_LOG, SUDO_GROUP
 modules/          NN_nombre.sh, uno por módulo
 awk/              stats.awk, report_html.awk
-gui/              auditor_gui.pl
+gui/              auditor_gui.pl; referencias.tsv (enlaces "Saber más" por id de check)
 tests/fixtures/   results.tsv de ejemplo
 docs/             documentación y plantilla de módulo
 ```
@@ -62,6 +63,7 @@ docs/             documentación y plantilla de módulo
 1. Copiar `docs/plantilla_modulo.sh` a `modules/NN_nombre.sh`.
 2. Definir `MOD_TITLE`, `MOD_NAME` y `mod_run()`; escribir resultados solo con `emit`.
 3. Si falta una herramienta o archivo, emitir `SKIP` (el módulo nunca debe abortar).
+4. Opcional: añadir `id<TAB>https://...` a `gui/referencias.tsv` para el botón «Saber más»; sin enlace, la GUI ofrece una búsqueda web.
 
 Un archivo de módulo vacío o sin `mod_run()` se omite.
 
