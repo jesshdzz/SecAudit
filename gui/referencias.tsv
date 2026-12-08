@@ -1,0 +1,28 @@
+# Enlaces "Saber más" de la pestaña Sugerencias: id<TAB>URL (solo https).
+# Los checks sin línea aquí abren una búsqueda web con su título.
+USR-001	https://man7.org/linux/man-pages/man5/passwd.5.html
+USR-002	https://man7.org/linux/man-pages/man5/shadow.5.html
+USR-003	https://man7.org/linux/man-pages/man5/login.defs.5.html
+USR-004	https://man.archlinux.org/man/pwquality.conf.5
+USR-005	https://man7.org/linux/man-pages/man8/nologin.8.html
+USR-006	https://www.sudo.ws/docs/man/sudoers.man/
+PRM-001	https://wiki.archlinux.org/title/File_permissions_and_attributes
+PRM-002	https://man7.org/linux/man-pages/man5/shadow.5.html
+PRM-003	https://man7.org/linux/man-pages/man5/gshadow.5.html
+PRM-004	https://es.wikipedia.org/wiki/Setuid
+PRM-005	https://wiki.archlinux.org/title/File_permissions_and_attributes
+PRM-006	https://es.wikipedia.org/wiki/Sticky_bit
+SSH-001	https://man.openbsd.org/sshd_config#PermitRootLogin
+SSH-002	https://man.openbsd.org/sshd_config#PasswordAuthentication
+SSH-003	https://man.openbsd.org/sshd_config#PermitEmptyPasswords
+SSH-004	https://man.openbsd.org/sshd_config#MaxAuthTries
+SSH-005	https://man.openbsd.org/sshd_config#X11Forwarding
+RED-001	https://man7.org/linux/man-pages/man8/ss.8.html
+RED-003	https://docs.kernel.org/networking/ip-sysctl.html
+RED-004	https://docs.kernel.org/networking/ip-sysctl.html
+LOG-001	https://man7.org/linux/man-pages/man1/journalctl.1.html
+LOG-002	https://www.sudo.ws/docs/man/sudoers.man/
+LOG-003	https://man7.org/linux/man-pages/man8/auditd.8.html
+KRN-001	https://docs.kernel.org/admin-guide/sysctl/kernel.html#randomize-va-space
+KRN-002	https://docs.kernel.org/admin-guide/sysctl/kernel.html#kptr-restrict
+KRN-003	https://docs.kernel.org/admin-guide/sysctl/kernel.html#dmesg-restrict
