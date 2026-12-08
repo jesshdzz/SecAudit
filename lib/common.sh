@@ -82,3 +82,26 @@ emit() {
   fi
   log DEBUG "emit $1 $4"
 }
+
+# read_sysctl CLAVE -> valor del parámetro del kernel (vacío y retorno 1 si no existe)
+# Lee /proc/sys directamente para no depender del binario sysctl.
+read_sysctl() {
+    _rs_path=/proc/sys/$(printf '%s' "$1" | tr . /)
+    [ -r "$_rs_path" ] || return 1
+    cat "$_rs_path"
+}
+
+# listening_sockets -> proto<TAB>dirección<TAB>puerto<TAB>proceso por socket en escucha
+# (tcp/udp). Retorna 1 si no existe ss. El proceso solo se conoce como root.
+listening_sockets() {
+    has_cmd ss || return 1
+    ss -H -tulnp 2>/dev/null | awk '
+        NF >= 5 {
+            n = split($5, a, ":")
+            port = a[n]
+            addr = substr($5, 1, length($5) - length(port) - 1)
+            proc = ""
+            if (match($0, /\(\("[^"]+"/)) proc = substr($0, RSTART + 3, RLENGTH - 4)
+            printf "%s\t%s\t%s\t%s\n", $1, addr, port, proc
+        }'
+}
