@@ -4,10 +4,10 @@ Auditor de seguridad básico para Linux (Fedora, Ubuntu, Debian). Detecta config
 
 ## Requisitos
 
-| Distro | Paquetes |
-| --- | --- |
-| Fedora | `perl-Tk` |
-| Ubuntu / Debian | `perl-tk` |
+| Distro          | Paquetes               |
+| --------------- | ---------------------- |
+| Fedora          | `perl-Tk perl-FindBin` |
+| Ubuntu / Debian | `perl-tk`              |
 
 `awk`, `sed`, `find`, `ss`, `sysctl` y `systemd` vienen en la instalación base de las tres distros.
 
@@ -19,15 +19,16 @@ sudo ./auditor.sh -m 1,3        # por número
 sudo ./auditor.sh -m usuarios   # por nombre
 ./auditor.sh -l                 # lista módulos implementados (no requiere root)
 ./auditor.sh -h                 # ayuda
+perl gui/auditor_gui.pl         # interfaz gráfica
 ```
 
 Cada ejecución crea `reports/AAAAMMDD-HHMMSS/` con:
 
-| Archivo | Contenido |
-| --- | --- |
-| `results.tsv` | Un registro por check (ver contrato abajo) |
+| Archivo       | Contenido                                          |
+| ------------- | -------------------------------------------------- |
+| `results.tsv` | Un registro por check (ver contrato abajo)         |
 | `summary.txt` | Resumen `clave=valor` generado por `awk/stats.awk` |
-| `auditor.log` | Log de la ejecución |
+| `auditor.log` | Log de la ejecución                                |
 
 La última línea de stdout es `RESULTS=<ruta>/results.tsv`, para que la GUI sepa qué cargar. Los archivos se crean con permisos `600` y se entregan al usuario que invocó `sudo`/`pkexec`.
 
