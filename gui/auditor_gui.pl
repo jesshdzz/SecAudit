@@ -25,7 +25,6 @@ my $AUDITOR     = "$ROOT/auditor.sh";
 my $RESULTS_DIR = "$ROOT/reports";
 
 my @CAMPOS = qw(id modulo severidad estado titulo detalle sugerencia);
-my %PESO   = ( CRITICA => 10, ALTA => 6, MEDIA => 3, BAJA => 1 );
 my @SEVERIDADES = (
     [ 'CRITICA', '#c0392b' ],
     [ 'ALTA',    '#e67e22' ],
@@ -279,21 +278,17 @@ sub mostrar_detalle {
     $detalle->insert( 'end', "Detalle:\n$r->[5]\n\nSugerencia:\n$r->[6]" );
 }
 
-# 100 × (peso de OK + peso/2 de WARN) / peso de todo lo que no es SKIP.
+# El puntaje lo calcula awk/stats.awk en summary.txt; aquí solo se muestra.
 sub actualizar_puntaje {
-    my ( $num, $den ) = ( 0, 0 );
-    for my $r (@RESULTS) {
-        next if $r->[3] eq 'SKIP';
-        my $p = $PESO{ $r->[2] } || 0;
-        $den += $p;
-        $num += $p     if $r->[3] eq 'OK';
-        $num += $p / 2 if $r->[3] eq 'WARN';
+    my $pts;
+    if ( open( my $fh, '<', "$RESULTS_DIR/summary.txt" ) ) {
+        while (<$fh>) { $pts = $1 if /^score=(\d+)$/ }
+        close $fh;
     }
-    if ( !$den ) {
+    unless ( defined $pts ) {
         $lbl_puntaje->configure( -text => '—', -foreground => 'black' );
         return;
     }
-    my $pts = int( 100 * $num / $den + 0.5 );
     my $color = $pts >= 80 ? '#27ae60' : $pts >= 50 ? '#e67e22' : '#c0392b';
     $lbl_puntaje->configure( -text => "$pts / 100", -foreground => $color );
 }
