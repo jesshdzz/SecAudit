@@ -50,6 +50,11 @@ function cabecera() {
 }
 function pie() { print "</tbody></table></div>" }
 
+# Fila de barra horizontal; etq ya viene escapada, clase da el color (--c), pct es el ancho en %.
+function brow(etq, clase, pct, val) {
+  print "<div class=\"brow\" title=\"" etq ": " val "\"><span class=\"blabel\">" etq "</span><div class=\"lane\"><div class=\"bar " clase "\" style=\"width:" dec(pct) "%\"><span class=\"bval\">" val "</span></div></div></div>"
+}
+
 function tarjeta(punto, etiqueta, valor) {
   print "<div class=\"card\"><div class=\"lbl\">" (punto == "" ? "" : "<span class=\"dot st-" punto "\"></span>") etiqueta "</div><div class=\"num\">" valor "</div></div>"
 }
@@ -80,7 +85,8 @@ function css() {
   print ".dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:6px;flex:none}"
   print ".sev-CRITICA{--c:var(--critica)}.sev-ALTA{--c:var(--alta)}.sev-MEDIA{--c:var(--media)}.sev-BAJA{--c:var(--baja)}"
   print ".st-FAIL{--c:var(--fail)}.st-WARN{--c:var(--warn)}.st-OK{--c:var(--ok)}.st-SKIP{--c:var(--skip)}"
-  print ".figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}"
+  print ".figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr));gap:12px}"
+  print "figure.wide{grid-column:1/-1}"
   print "figcaption{font-weight:600;margin-bottom:12px}"
   print ".brow{display:flex;align-items:center;gap:10px;margin-bottom:10px}"
   print ".blabel{width:80px;flex:none;font-size:.9rem}"
@@ -92,7 +98,9 @@ function css() {
   print ".dn{fill:var(--ink);font-size:7px;font-weight:700;text-anchor:middle}.dl{fill:var(--ink2);font-size:3px;text-anchor:middle}"
   print ".legend{list-style:none;margin:0;padding:0;flex:1;min-width:140px}"
   print ".legend li{display:flex;align-items:center;gap:8px;margin-bottom:6px}"
-  print ".sw{width:12px;height:12px;border-radius:3px;flex:none}"
+  print ".legend.inline{display:flex;flex-wrap:wrap;gap:16px;margin-bottom:12px}.legend.inline li{margin:0}"
+  print ".sw{width:12px;height:12px;border-radius:3px;flex:none;background:var(--c)}"
+  print ".stack{display:flex;gap:2px;background:none}.stack>i{display:block;height:100%;background:var(--c)}.stack>i:last-of-type{border-radius:0 4px 4px 0}"
   print ".scroll{overflow-x:auto}"
   print "table{width:100%;border-collapse:collapse;font-size:.9rem}"
   print "th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--hair);overflow-wrap:anywhere}"
@@ -108,7 +116,7 @@ function css() {
   print ".card,figure.fig,.wrap>section{animation:rise .5s ease-out both}"
   print ".cards>:nth-child(2){animation-delay:.05s}.cards>:nth-child(3){animation-delay:.1s}.cards>:nth-child(4){animation-delay:.15s}"
   print ".cards>:nth-child(5){animation-delay:.2s}.cards>:nth-child(6){animation-delay:.25s}"
-  print ".figs>:nth-child(2){animation-delay:.1s}"
+  print ".figs>:nth-child(2){animation-delay:.1s}.figs>:nth-child(3){animation-delay:.15s}.figs>:nth-child(4){animation-delay:.2s}.figs>:nth-child(5){animation-delay:.25s}"
   print ".wrap>section:nth-of-type(2){animation-delay:.1s}.wrap>section:nth-of-type(3){animation-delay:.2s}.wrap>section:nth-of-type(4){animation-delay:.3s}"
   print "@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none !important}}"
 }
@@ -153,11 +161,20 @@ END {
   # 3. figuras
   print "<section class=\"figs\">"
   max = 1
+  for (i = 1; i <= nst; i++) if (sm[tolower(ST[i])] + 0 > max) max = sm[tolower(ST[i])] + 0
+  print "<figure class=\"fig\"><figcaption>Resultado de los checks</figcaption>"
+  for (i = 1; i <= nst; i++) {
+    c = sm[tolower(ST[i])] + 0
+    brow(ST[i], "st-" ST[i], 100 * c / max, c)
+  }
+  print "</figure>"
+
+  max = 1
   for (i = 1; i <= nsev; i++) if (sm["sev_" SEV[i]] + 0 > max) max = sm["sev_" SEV[i]] + 0
   print "<figure class=\"fig\"><figcaption>Hallazgos por severidad</figcaption>"
   for (i = 1; i <= nsev; i++) {
     c = sm["sev_" SEV[i]] + 0
-    printf "<div class=\"brow\" title=\"%s: %d hallazgos\"><span class=\"blabel\">%s</span><div class=\"lane\"><div class=\"bar sev-%s\" style=\"width:%s%%\"><span class=\"bval\">%d</span></div></div></div>\n", SEV[i], c, SEV[i], SEV[i], dec(100 * c / max), c
+    brow(SEV[i], "sev-" SEV[i], 100 * c / max, c)
   }
   print "</figure>"
 
@@ -184,6 +201,39 @@ END {
     for (i = 1; i <= nm; i++)
       print "<li><span class=\"sw\" style=\"background:" mcol(i) "\"></span>" esc(mods[i]) " — " modn[i] "</li>"
     print "</ul></div>"
+  }
+  print "</figure>"
+
+  print "<figure class=\"fig\"><figcaption>Puntaje por módulo</figcaption>"
+  if (nm == 0) print "<p>Sin datos</p>"
+  for (i = 1; i <= nm; i++) {
+    v = sm["score_" mods[i]]
+    if (v ~ /^[0-9]+$/) { v += 0; brow(esc(mods[i]), v >= 80 ? "st-OK" : v >= 50 ? "st-WARN" : "st-FAIL", v, v) }
+    else brow(esc(mods[i]), "", 0, "—")
+  }
+  print "</figure>"
+
+  print "<figure class=\"fig wide\"><figcaption>Estado por módulo</figcaption>"
+  if (nm == 0) print "<p>Sin datos</p>"
+  else {
+    print "<ul class=\"legend inline\">"
+    for (a = 1; a <= nst; a++) print "<li><span class=\"sw st-" ST[a] "\"></span>" ST[a] "</li>"
+    print "</ul>"
+    max = 1
+    for (i = 1; i <= nm; i++) {
+      tot[i] = 0
+      for (a = 1; a <= nst; a++) cnt[i, a] = 0
+      for (r = 1; r <= n; r++)
+        if (f[r, 2] == mods[i])
+          for (a = 1; a <= nst; a++) if (f[r, 4] == ST[a]) { cnt[i, a]++; tot[i]++ }
+      if (tot[i] > max) max = tot[i]
+    }
+    for (i = 1; i <= nm; i++) {
+      printf "<div class=\"brow\"><span class=\"blabel\">%s</span><div class=\"lane\"><div class=\"bar stack\" style=\"width:%s%%\">", esc(mods[i]), dec(100 * tot[i] / max)
+      for (a = 1; a <= nst; a++)
+        if (cnt[i, a] > 0) printf "<i class=\"st-%s\" style=\"flex:%d\" title=\"%s: %d\"></i>", ST[a], cnt[i, a], ST[a], cnt[i, a]
+      print "<span class=\"bval\">" tot[i] "</span></div></div></div>"
+    }
   }
   print "</figure></section>"
 
